@@ -1,0 +1,15 @@
+pub mod analyze;
+pub mod auto;
+pub mod certify;
+pub mod doctor;
+pub mod enable;
+pub mod extract;
+pub mod gate;
+pub mod map;
+pub mod mcp;
+pub mod pipeline;
+pub mod prompt;
+pub mod replay;
+pub mod rules;
+pub mod scaffold;
+pub mod verify;

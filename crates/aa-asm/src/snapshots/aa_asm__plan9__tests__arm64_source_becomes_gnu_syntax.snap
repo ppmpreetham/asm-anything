@@ -1,0 +1,21 @@
+---
+source: crates/aa-asm/src/plan9.rs
+assertion_line: 161
+expression: "from_plan9(src, Arch::Aarch64, Dialect::Source, CX).expect(\"translates\")"
+---
+    ldr x0, [sp, #8]
+    ldrb w2, [sp, #32]
+    dup v0.16b, w2
+.Lloop:
+    ld1 {v1.16b}, [x0], #16
+    cmeq v1.16b, v1.16b, v0.16b
+    uaddlv h3, v1.16b
+    umov w12, v3.h[0]
+    cmp x1, #16
+    csel x10, x10, x11, lo
+    cinc x9, x9, eq
+    ldrb w5, [x0, x2]
+    subs x10, x10, #1
+    b.ne .Lloop
+    str x9, [sp, #40]
+    ret

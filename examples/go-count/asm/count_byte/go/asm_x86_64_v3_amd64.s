@@ -1,0 +1,70 @@
+#include "textflag.h"
+
+TEXT ·asm_x86_64_v3(SB), NOSPLIT, $0-40
+	MOVQ buf_base+0(FP), SI
+	MOVQ buf_len+8(FP), CX
+	MOVBLZX needle+24(FP), AX
+	MOVQ AX, X0
+	VPBROADCASTB X0, Y0
+	VPXOR Y3, Y3, Y3
+	VPXOR Y4, Y4, Y4
+	XORQ DX, DX
+outer:
+	CMPQ CX, $128
+	JB single
+	MOVQ CX, BX
+	SHRQ $7, BX
+	CMPQ BX, $63
+	JBE ready
+	MOVQ $63, BX
+ready:
+	VPXOR Y2, Y2, Y2
+inner:
+	VPCMPEQB (SI), Y0, Y1
+	VPSUBB Y1, Y2, Y2
+	VPCMPEQB 32(SI), Y0, Y1
+	VPSUBB Y1, Y2, Y2
+	VPCMPEQB 64(SI), Y0, Y1
+	VPSUBB Y1, Y2, Y2
+	VPCMPEQB 96(SI), Y0, Y1
+	VPSUBB Y1, Y2, Y2
+	ADDQ $128, SI
+	SUBQ $128, CX
+	DECQ BX
+	JNZ inner
+	VPSADBW Y3, Y2, Y2
+	VPADDQ Y2, Y4, Y4
+	JMP outer
+single:
+	CMPQ CX, $32
+	JB tail
+	VPCMPEQB (SI), Y0, Y1
+	VPXOR Y2, Y2, Y2
+	VPSUBB Y1, Y2, Y2
+	VPSADBW Y3, Y2, Y2
+	VPADDQ Y2, Y4, Y4
+	ADDQ $32, SI
+	SUBQ $32, CX
+	JMP single
+tail:
+	TESTQ CX, CX
+	JZ done
+scalar:
+	MOVBLZX (SI), BX
+	CMPB BL, AL
+	JNE skip
+	INCQ DX
+skip:
+	INCQ SI
+	DECQ CX
+	JNZ scalar
+done:
+	VEXTRACTI128 $1, Y4, X1
+	VPADDQ X1, X4, X4
+	VPSHUFD $0xee, X4, X1
+	VPADDQ X1, X4, X4
+	VMOVQ X4, BX
+	ADDQ BX, DX
+	MOVQ DX, ret+32(FP)
+	VZEROUPPER
+	RET

@@ -1,0 +1,39 @@
+name = "count_byte"
+lang = "rust"
+source = "src/lib.rs"
+function = "count_byte"
+returns = "usize"
+targets = [
+    "x86_64-v1",
+    "x86_64-v3",
+    "aarch64-neon",
+]
+intrinsics = [
+    "x86_64-v3",
+    "aarch64-neon",
+]
+min_speedup = 1.1
+float_ulps = 0
+max_len = 4096
+include = []
+defines = []
+
+[[param]]
+name = "buf"
+type = "ptr<u8>"
+access = "ro"
+len = "buf_len"
+orig = "&[u8]"
+
+[[param]]
+name = "buf_len"
+type = "usize"
+len_of = "buf"
+
+[[param]]
+name = "needle"
+type = "u8"
+
+[verify]
+mode = "on"
+bound = 64

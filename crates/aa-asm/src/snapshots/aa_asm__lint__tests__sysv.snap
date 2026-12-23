@@ -1,0 +1,15 @@
+---
+source: crates/aa-asm/src/lint.rs
+expression: "format!\n(\"{}\\n----- {} {} -----\\n{}\", src, Abi::SysvElf, Target::X86V2, $crate ::\nlint(src, Abi::SysvElf,\nTarget::X86V2).iter().map(ToString :: to_string).collect :: < Vec < _ >>\n().join(\"\\n\"))"
+---
+push rbx
+mov rbx, rdi
+vpcmpeqb ymm0, ymm1, ymm2
+pdep rax, rbx, rcx
+pop rbx
+ret
+
+----- sysv-elf x86_64-v2 -----
+line 3: [isa] `vpcmpeqb` needs avx2, which x86_64-v2 does not guarantee
+line 4: [isa] `pdep` needs bmi2, which x86_64-v2 does not guarantee
+line 6: [vzeroupper] a path that touched ymm/zmm0-15 reaches ret without vzeroupper

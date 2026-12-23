@@ -1,0 +1,20 @@
+[package]
+name = "aa-prove"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aa-core.workspace = true
+arrayvec.workspace = true
+hashbrown.workspace = true
+miette.workspace = true
+serde.workspace = true
+varisat = "0.2"
+
+[dev-dependencies]
+toml.workspace = true
+
+[lints]
+workspace = true

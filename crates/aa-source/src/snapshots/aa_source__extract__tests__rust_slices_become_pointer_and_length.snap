@@ -1,0 +1,54 @@
+---
+source: crates/aa-source/src/extract.rs
+assertion_line: 148
+expression: "contract(Lang::Rust, \"pub fn sum(xs: &[u32], out: &mut [u64]) -> u64 { 0 }\",\n\"sum\")"
+---
+name = "k"
+lang = "rust"
+source = "src/x"
+function = "sum"
+returns = "u64"
+targets = [
+    "x86_64-v1",
+    "x86_64-v3",
+    "aarch64-neon",
+]
+intrinsics = [
+    "x86_64-v3",
+    "aarch64-neon",
+]
+min_speedup = 1.1
+float_ulps = 0
+max_len = 4096
+include = []
+defines = []
+
+[[param]]
+name = "xs"
+type = "ptr<u32>"
+access = "ro"
+len = "xs_len"
+orig = "&[u32]"
+
+[[param]]
+name = "xs_len"
+type = "usize"
+len_of = "xs"
+
+[[param]]
+name = "out"
+type = "ptr<u64>"
+access = "rw"
+len = "out_len"
+orig = "&mut [u64]"
+
+[[param]]
+name = "out_len"
+type = "usize"
+len_of = "out"
+
+[verify]
+mode = "off"
+bound = 64
+lean = 0
+memory = "bounded"

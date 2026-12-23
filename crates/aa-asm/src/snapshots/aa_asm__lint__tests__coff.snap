@@ -1,0 +1,14 @@
+---
+source: crates/aa-asm/src/lint.rs
+expression: "format!\n(\"{}\\n----- {} {} -----\\n{}\", src, Abi::SysvCoff, Target::X86V1, $crate ::\nlint(src, Abi::SysvCoff,\nTarget::X86V1).iter().map(ToString :: to_string).collect :: < Vec < _ >>\n().join(\"\\n\"))"
+---
+mov rsi, rcx
+movdqa xmm6, xmm0
+mov rbx, rdi
+push r12
+mov r12, rdi
+pop r12
+ret
+
+----- sysv-coff x86_64-v1 -----
+line 3: [callee-saved] `mov rbx, rdi` writes rbx, callee-saved and never saved here

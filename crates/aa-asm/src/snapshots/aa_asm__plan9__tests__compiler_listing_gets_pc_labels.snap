@@ -1,0 +1,13 @@
+---
+source: crates/aa-asm/src/plan9.rs
+assertion_line: 167
+expression: "from_plan9(listing, Arch::X86_64, Dialect::Listing, CX).expect(\"translates\")"
+---
+    xor ecx, ecx
+    jmp .Lpc16
+.Lpc11:
+    inc rcx
+.Lpc16:
+    cmp rbx, rcx
+    jg .Lpc11
+    ret

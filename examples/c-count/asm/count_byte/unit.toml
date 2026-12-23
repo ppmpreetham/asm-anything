@@ -1,0 +1,42 @@
+name = "count_byte"
+lang = "c"
+source = "src/count.c"
+function = "count_byte"
+returns = "usize"
+targets = [
+    "x86_64-v1",
+    "x86_64-v3",
+    "x86_64-v4",
+    "aarch64-neon",
+]
+intrinsics = [
+    "x86_64-v3",
+    "aarch64-neon",
+]
+min_speedup = 1.1
+float_ulps = 0
+max_len = 4096
+include = []
+defines = []
+
+[[param]]
+name = "buf"
+type = "ptr<u8>"
+access = "ro"
+len = "len"
+orig = "const uint8_t *"
+
+[[param]]
+name = "len"
+type = "usize"
+orig = "size_t"
+
+[[param]]
+name = "needle"
+type = "u8"
+orig = "uint8_t"
+
+[verify]
+mode = "required"
+bound = 64
+lean = 8

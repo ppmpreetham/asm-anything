@@ -1,0 +1,36 @@
+---
+source: crates/aa-asm/src/expand.rs
+expression: "format!\n(\"{}\\n----- {} -----\\n{}\", src, Abi::SysvMacho, $crate ::\nexpand(src, Abi::SysvMacho, \"aa_k\", Output::Asm).expect(\"expands\"))"
+---
+AA_FUNC
+    mov rax, ARG0 // first
+    mov ARG1d, 1
+#if AA_COFF
+    nop
+#endif
+    vmovdqu ymm0, [rip + AA_LBL(mask)]
+    vzeroupper
+    ret
+AA_ENDFUNC
+AA_RODATA
+AA_ALIGN 5
+AA_LBL(mask):
+    .byte 1, 2
+
+----- sysv-macho -----
+.intel_syntax noprefix
+.text
+.globl _aa_k
+.p2align 4
+_aa_k:
+    mov rax, rdi
+    mov esi, 1
+    vmovdqu ymm0, [rip + Laa_k_mask]
+    vzeroupper
+    ret
+.section __TEXT,__const
+.p2align 5
+Laa_k_mask:
+    .byte 1, 2
+.att_syntax prefix
+.text

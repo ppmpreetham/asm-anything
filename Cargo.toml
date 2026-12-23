@@ -1,0 +1,52 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.90"
+
+[workspace.dependencies]
+aa-core = { path = "crates/aa-core" }
+aa-asm = { path = "crates/aa-asm" }
+aa-source = { path = "crates/aa-source" }
+aa-gen = { path = "crates/aa-gen" }
+aa-exec = { path = "crates/aa-exec" }
+aa-prove = { path = "crates/aa-prove" }
+arrayvec = "0.7"
+clap = { version = "4", features = ["derive"] }
+hashbrown = "0.17"
+indoc = "2"
+insta = "1.49"
+miette = { version = "7.6", features = ["fancy"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+strum = { version = "0.28", features = ["derive"] }
+toml = "0.9"
+tree-sitter = "0.25"
+tree-sitter-c = "0.24"
+tree-sitter-cpp = "0.23"
+tree-sitter-go = "0.25"
+tree-sitter-rust = "0.24"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+needless_for_each = "allow"
+unnecessary_wraps = "allow"
+many_single_char_names = "allow"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

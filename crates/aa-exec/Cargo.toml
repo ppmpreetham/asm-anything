@@ -1,0 +1,18 @@
+[package]
+name = "aa-exec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aa-asm.workspace = true
+aa-core.workspace = true
+aa-gen.workspace = true
+miette.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+toml.workspace = true

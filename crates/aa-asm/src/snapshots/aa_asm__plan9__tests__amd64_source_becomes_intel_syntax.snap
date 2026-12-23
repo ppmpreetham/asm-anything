@@ -1,0 +1,19 @@
+---
+source: crates/aa-asm/src/plan9.rs
+assertion_line: 137
+expression: "from_plan9(src, Arch::X86_64, Dialect::Source, CX).expect(\"translates\")"
+---
+    mov rsi, qword ptr [rsp + 8]
+    movzx eax, byte ptr [rsp + 32]
+    movq xmm0, rax
+    punpcklwd xmm0, xmm0
+    pshufd xmm0, xmm0, 0
+    vpcmpeqb ymm1, ymm0, [rsi + rcx*1 + 32]
+    cmp rcx, 16
+    jb .Ltail
+    cmove rdx, r8
+.Ltail:
+    cmp bl, al
+    sete sil
+    mov qword ptr [rsp + 40], rdx
+    ret

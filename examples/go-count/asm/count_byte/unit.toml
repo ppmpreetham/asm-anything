@@ -1,0 +1,37 @@
+name = "count_byte"
+lang = "go"
+source = "count.go"
+function = "CountByte"
+returns = "isize"
+targets = [
+    "x86_64-v1",
+    "x86_64-v3",
+    "aarch64-neon",
+]
+intrinsics = []
+min_speedup = 1.1
+float_ulps = 0
+max_len = 4096
+include = []
+defines = []
+
+[[param]]
+name = "buf"
+type = "ptr<u8>"
+access = "ro"
+len = "buf_len"
+orig = "[]byte"
+
+[[param]]
+name = "buf_len"
+type = "usize"
+len_of = "buf"
+
+[[param]]
+name = "needle"
+type = "u8"
+
+[verify]
+mode = "required"
+bound = 64
+lean = 0

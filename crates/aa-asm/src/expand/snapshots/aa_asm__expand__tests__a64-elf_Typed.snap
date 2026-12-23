@@ -1,0 +1,31 @@
+---
+source: crates/aa-asm/src/expand.rs
+expression: "format!\n(\"{}\\n----- {} -----\\n{}\", src, Abi::A64Elf, $crate ::\nexpand(src, Abi::A64Elf, \"aa_k\", Output::Typed).expect(\"expands\"))"
+---
+#: fn aa_k [p, n]
+#:   in x0: int(p), x1: int(n)
+AA_FUNC
+    AA_ADR x9, AA_LBL(t)
+.Lloop:  #: inv [k] x1: int(k) decreases k
+    subs x1, x1, #1
+    b.ne .Lloop
+    ret
+AA_ENDFUNC
+
+----- a64-elf -----
+.text
+#: fn aa_k [p, n]
+#:   in x0: int(p), x1: int(n)
+.globl aa_k
+.p2align 4
+.type aa_k,%function
+aa_k:
+    adrp x9, .Laa_k_t
+    add x9, x9, :lo12:.Laa_k_t
+.Lloop:
+#: inv [k] x1: int(k) decreases k
+    subs x1, x1, #1
+    b.ne .Lloop
+    ret
+.size aa_k, .-aa_k
+.text

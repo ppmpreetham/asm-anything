@@ -1,0 +1,14 @@
+---
+source: crates/aa-source/src/inject.rs
+expression: out
+---
+#include <stddef.h>
+/* asm-anything:begin f */
+#include "aa_f.h"
+/* asm-anything:end f */
+size_t f(const unsigned char *p, size_t n) {
+    /* asm-anything:begin f */
+    return 0;
+    /* asm-anything:end f */
+    return n;
+}

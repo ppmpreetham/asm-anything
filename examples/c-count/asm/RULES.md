@@ -1,0 +1,1 @@
+- prefer psadbw-style horizontal sums over per-byte popcounts

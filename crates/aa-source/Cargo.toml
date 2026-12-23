@@ -1,0 +1,25 @@
+[package]
+name = "aa-source"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aa-core.workspace = true
+miette.workspace = true
+strum.workspace = true
+tree-sitter.workspace = true
+tree-sitter-c.workspace = true
+tree-sitter-cpp.workspace = true
+tree-sitter-go.workspace = true
+tree-sitter-rust.workspace = true
+
+
+[dev-dependencies]
+toml.workspace = true
+indoc.workspace = true
+insta.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,54 @@
+---
+source: crates/aa-source/src/extract.rs
+assertion_line: 139
+expression: "contract(Lang::C,\n\"void add(float *dst, const float *src, size_t n, float k) { }\", \"add\")"
+---
+name = "k"
+lang = "c"
+source = "src/x"
+function = "add"
+returns = "void"
+targets = [
+    "x86_64-v1",
+    "x86_64-v3",
+    "aarch64-neon",
+]
+intrinsics = [
+    "x86_64-v3",
+    "aarch64-neon",
+]
+min_speedup = 1.1
+float_ulps = 0
+max_len = 4096
+include = []
+defines = []
+
+[[param]]
+name = "dst"
+type = "ptr<f32>"
+access = "rw"
+len = "n"
+orig = "float *"
+
+[[param]]
+name = "src"
+type = "ptr<f32>"
+access = "ro"
+len = "n"
+orig = "const float *"
+
+[[param]]
+name = "n"
+type = "usize"
+orig = "size_t"
+
+[[param]]
+name = "k"
+type = "f32"
+orig = "float"
+
+[verify]
+mode = "off"
+bound = 64
+lean = 0
+memory = "bounded"

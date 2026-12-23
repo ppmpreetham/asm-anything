@@ -1,0 +1,28 @@
+[package]
+name = "asm-anything"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Rewrite the hot paths of a C, C++, Rust or Go project in assembly (x86_64 + AArch64) or SIMD intrinsics, with a fallback, checked against recorded behavior and optionally formally verified"
+
+[[bin]]
+name = "asm-anything"
+path = "src/main.rs"
+
+[dependencies]
+aa-asm.workspace = true
+aa-core.workspace = true
+aa-exec.workspace = true
+aa-gen.workspace = true
+aa-source.workspace = true
+aa-prove.workspace = true
+clap.workspace = true
+miette.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+strum.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true

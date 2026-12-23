@@ -1,0 +1,16 @@
+---
+source: crates/aa-asm/src/import.rs
+expression: "import(clang, \"k\").expect(\"imports\")"
+---
+AA_FUNC
+    str	d10, [sp, #-32]!
+    adrp	x8, AA_PAGE(CPI0_0)
+    ldr	q0, [x8, AA_LO12(CPI0_0)]
+    cbz	x1, AA_LBL(BB0_2)
+AA_LBL(BB0_2):
+    ret
+AA_ENDFUNC
+AA_RODATA
+AA_ALIGN 4
+AA_LBL(CPI0_0):
+    .xword	1

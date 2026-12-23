@@ -1,0 +1,11 @@
+---
+source: crates/aa-gen/src/signature.rs
+expression: invoke(&c)
+---
+static uint64_t aa_invoke(void *fn, const uint64_t *s, void *const *p, int checked, int native) {
+    (void)s; (void)p;
+    aa_check_target = fn;
+    if (native) { float r = ((float (*)(const float *p, uint32_t n, int8_t bias))fn)((const float *)p[0], (uint32_t)s[1], (int8_t)s[2]); return aa_bits_f32(r); }
+    if (checked) { float r = ((float (AA_KABI *)(const float*, uint64_t, uint64_t))aa_checked_call)((const float *)p[0], (0xdeadbeef00000000ull | (uint32_t)(uint32_t)s[1]), (0xdeadbeef00000000ull | (uint32_t)(int32_t)(int8_t)s[2])); return aa_bits_f32(r); }
+    float r = ((float (AA_KABI *)(const float *p, uint32_t n, int8_t bias))fn)((const float *)p[0], (uint32_t)s[1], (int8_t)s[2]); return aa_bits_f32(r);
+}

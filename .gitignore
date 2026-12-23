@@ -1,0 +1,7 @@
+target/
+**/asm/*/build/
+**/asm/*/dist/
+**/asm/*/verify/
+**/asm/*/gate.json
+examples/*/target/
+examples/go-count/aa_*_test.go

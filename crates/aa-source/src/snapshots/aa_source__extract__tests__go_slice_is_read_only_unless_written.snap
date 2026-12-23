@@ -1,0 +1,55 @@
+---
+source: crates/aa-source/src/extract.rs
+assertion_line: 154
+expression: "contract(Lang::Go, text, \"Scale\")"
+---
+name = "k"
+lang = "go"
+source = "src/x"
+function = "Scale"
+returns = "void"
+targets = [
+    "x86_64-v1",
+    "x86_64-v3",
+    "aarch64-neon",
+]
+intrinsics = []
+min_speedup = 1.1
+float_ulps = 0
+max_len = 4096
+include = []
+defines = []
+
+[[param]]
+name = "dst"
+type = "ptr<f32>"
+access = "rw"
+len = "dst_len"
+orig = "[]float32"
+
+[[param]]
+name = "dst_len"
+type = "usize"
+len_of = "dst"
+
+[[param]]
+name = "src"
+type = "ptr<f32>"
+access = "ro"
+len = "src_len"
+orig = "[]float32"
+
+[[param]]
+name = "src_len"
+type = "usize"
+len_of = "src"
+
+[[param]]
+name = "k"
+type = "f32"
+
+[verify]
+mode = "off"
+bound = 64
+lean = 0
+memory = "bounded"
