@@ -11,7 +11,7 @@ intrinsics = [
     "x86_64-v3",
     "aarch64-neon",
 ]
-min_speedup = 1.1
+min_speedup = 1.0
 float_ulps = 0
 max_len = 4096
 include = []

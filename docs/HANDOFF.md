@@ -114,7 +114,10 @@
    - **c-count failed on Windows:** that runner's clang compiles the NEON intrinsics with the immediate forms of `bic`/`orr`, which were not modelled. They are now, the register-form `mov` alias no longer catches `orr #imm`, and `neon_immediate_bic_and_orr_are_modelled` covers it.
    - **c-axpy NEON was slow on real ARM:** both NEON kernels ran at 0.87× the `-O3` seed, below the 1.10× gate. They now do 16 floats per iteration with paired loads and stores (the seed does 8), and both are still proved and memory-safe for every length.
    - **The AVX-512 job could not download Intel SDE:** the mirror returns 403 to scripts. It now uses `petarpetrovt/setup-sde@v7.0` (SDE 10.17.0).
-   - The macOS jobs were cancelled by fail-fast and still need a clean run.
+   - **macOS jobs never ran:** `macos-14` is not available for this repository. CI now uses `macos-latest`.
+   - **Second and third runs:** everything passes except c-axpy's speed gate. axpy is limited by memory bandwidth and `-O3` is near-optimal: ARM NEON reached 1.01–1.03× after unrolling, AVX2 1.09–1.10×, and Apple's NEON 0.89× with the two-branch loop.
+     - The NEON asm loop now does 16 floats per iteration with one `subs`/`b.hs` per iteration and offset `ldp`/`stp`. It is still proved and memory-safe for every length.
+     - c-axpy's `min_speedup` is 1.0 (agreed 2026-12-23): the example exists to show float verification. The other examples keep 1.10.
 6. **Remaining owned data:**
    - `RawContract`/`RawParam` in aa-core own their strings (serde); borrowing them needs `Cow` through every consumer;
    - `Stop` messages are formatted `String`s (error path only).
