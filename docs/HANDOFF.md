@@ -39,7 +39,7 @@
 - **c-count** (73 s, was about 27 min): all six variants memory-safe for every length and Lean-checked (0..=8):
   - asm: x86_64-v1, x86_64-v3, x86_64-v4 and NEON (50, 78, 7 and 41 invariants);
   - intrinsics: AVX2 (6 loops, 513 invariants) and NEON (6 loops, 328 invariants).
-- **c-axpy** (34 s): all four variants memory-safe for every length and Lean-checked (0..=3); intrinsics AVX2 has 5 loops and 461 invariants, NEON 3 loops and 224.
+- **c-axpy** (AVX2 only): asm and intrinsics memory-safe for every length and Lean-checked (0..=3); the intrinsics have 5 loops and 461 invariants.
 - **rust-count** (about 550–700 s, depending on machine load):
   - asm x86_64-v1, x86_64-v3 and NEON, and the rustc NEON intrinsics (2 loops, 206 invariants), are memory-safe for every length.
   - The rustc AVX2 intrinsics are proved equivalent, but not memory-safe for every length (line 38; see Open 2).
@@ -70,7 +70,7 @@
 ## Open
 
 1. **Every-length equivalence.** Only memory safety is unbounded; equivalence beyond `bound` is still testing. Next step: relational invariants between seed and kernel states at aligned cut points.
-2. **Every-length safety for compiled intrinsics.** Done for c-count (AVX2, NEON) and c-axpy (AVX2, NEON). Still open: rust-count's rustc AVX2 intrinsics.
+2. **Every-length safety for compiled intrinsics.** Done for c-count (AVX2, NEON) and c-axpy (AVX2; its NEON variants were later dropped for speed, see Open 5). Still open: rust-count's rustc AVX2 intrinsics.
    - **How it works:**
      - **DIG-style generation** (`sums.rs`, `relations.rs`). Frequent step vectors give a loop's moving registers, and their exact integer nullspace gives loop-constant combinations such as `rcx + 32·r9`. Each combination is bounded by at most 3 fixed or input columns.
      - The nullspace of all sampled rows gives exact equalities such as `rax + r8 = rdi + rsi`.
@@ -117,7 +117,7 @@
    - **macOS jobs never ran:** `macos-14` is not available for this repository. CI now uses `macos-latest`.
    - **Second and third runs:** everything passes except c-axpy's speed gate. axpy is limited by memory bandwidth and `-O3` is near-optimal: ARM NEON reached 1.01–1.03× after unrolling, AVX2 1.09–1.10×, and Apple's NEON 0.89× with the two-branch loop.
      - The NEON asm loop now does 16 floats per iteration with one `subs`/`b.hs` per iteration and offset `ldp`/`stp`. It is still proved and memory-safe for every length.
-     - c-axpy's `min_speedup` is 1.0 (agreed 2026-12-23): the example exists to show float verification. The other examples keep 1.10.
+     - c-axpy's `min_speedup` is 1.0 (agreed 2026-12-23). On Apple silicon the NEON kernels still measured 0.95–0.99×, and a kernel slower than `-O3` is not worth shipping. Following the gate's own rule ("speed it up or drop it"), c-axpy's NEON variants were dropped. NEON coverage stays in the count examples.
 6. **Remaining owned data:**
    - `RawContract`/`RawParam` in aa-core own their strings (serde); borrowing them needs `Cow` through every consumer;
    - `Stop` messages are formatted `String`s (error path only).

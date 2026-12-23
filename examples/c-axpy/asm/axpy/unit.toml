@@ -5,11 +5,9 @@ function = "axpy"
 returns = "void"
 targets = [
     "x86_64-v3",
-    "aarch64-neon",
 ]
 intrinsics = [
     "x86_64-v3",
-    "aarch64-neon",
 ]
 min_speedup = 1.0
 float_ulps = 0

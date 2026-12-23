@@ -69,7 +69,7 @@ The verifier was mutation-tested: each injected bug is refused with a concrete r
 
 ### More examples
 
-- `examples/c-axpy` (`y[i] = a*x[i] + y[i]`, f32): the AVX2 and NEON asm and intrinsics are proved bit-exact, and the gate passes (1.18x and 1.22x over clang's own vectorized `-O2` loop). The SSE2 target was dropped because it could not beat that baseline.
+- `examples/c-axpy` (`y[i] = a*x[i] + y[i]`, f32): the AVX2 asm and intrinsics are proved bit-exact and memory-safe for every length. NEON was dropped: axpy is bandwidth-bound and on real ARM hardware (Neoverse, Apple silicon) the compiler's `-O3` NEON loop was as fast as any hand-written kernel, so no NEON variant cleared the gate.
 - `examples/go-count`: the SSE2, AVX2 and NEON Plan 9 kernels are proved against gc's own code.
 
 The same `.S` sources served the C and Rust units unchanged, because the kernel contract is language-neutral.
