@@ -109,7 +109,7 @@
      - **Prior work to follow:** lazy int-blasting (Barth, Heizmann, Hoenicke) and modular-arithmetic abstraction-refinement (Kafle et al., SAT'17). Both solve over plain integers and add a wrap constraint only where a counterexample needs it, instead of committing each term's wrap choice the first time it is seen. That is the order-independent version of our `fixed` window table, and the next step here.
 3. **Longer Lean certificates.** Raw terms grow with length; a Lean-checked replay of the normalizer's rewrites would certify every proved length.
 4. **Float reductions.** Reassociated sums differ from the sequential seed by design. Within `float_ulps` they are reported as undecided, never as proved.
-5. **CI on hardware: first run done (2026-12-23, branch `verifier-every-length`).** It found four real problems:
+5. **CI on hardware: done (2026-12-23, branch `verifier-every-length`).** All 18 jobs pass: gate × {Linux x86, Linux ARM, Windows, macOS} × 4 examples, the tool job, and AVX-512 under Intel SDE. The first runs found these real problems:
    - **rust-count failed to link on Linux:** `cargo rustc --print native-static-libs` returned colored text, and `-lc\x1b[0m` reached the linker. Fixed with `--color never`.
    - **c-count failed on Windows:** that runner's clang compiles the NEON intrinsics with the immediate forms of `bic`/`orr`, which were not modelled. They are now, the register-form `mov` alias no longer catches `orr #imm`, and `neon_immediate_bic_and_orr_are_modelled` covers it.
    - **c-axpy NEON was slow on real ARM:** both NEON kernels ran at 0.87× the `-O3` seed, below the 1.10× gate. They now do 16 floats per iteration with paired loads and stores (the seed does 8), and both are still proved and memory-safe for every length.
