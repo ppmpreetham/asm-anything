@@ -269,3 +269,13 @@ fn equalities_and_a_bounded_index_keep_an_access_in_bounds() {
     let mut s = Scratch::default();
     assert!([g1, g2, g3].into_iter().all(|g| entails(&t, &mut s, pre, g)));
 }
+
+#[test]
+fn neon_immediate_bic_and_orr_are_modelled() {
+    let kernel = A64_SCALAR.replace(
+        "    mov x9, #0\n",
+        "    mov x9, #0\n    movi v1.16b, #0xff\n    bic v1.8h, #0xff, lsl #8\n    orr v1.4s, #0x1\n",
+    );
+    let v = verdict(Arch::Aarch64, A64_SCALAR, &kernel);
+    assert!(matches!(v, Verdict::Proved { .. }), "{v:?}");
+}

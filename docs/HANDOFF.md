@@ -102,13 +102,19 @@
        - a per-check deep-fuel retry, then a fresh-state retry;
        - not caching assumption sets that ran out of fuel;
        - sorting the assumption literals.
+     - An overflow case split was also tried and reverted. When a check fails after some terms fell back to the exact wrap form, it re-checks with branch A (all those terms in range) plus one branch per term (above or below range). It is sound, but it did not prove the kernel and it ran out of the check budget.
      - Goal-directed slicing was also tried and reverted: retry with only the facts that add at most one new variable beyond the goal's. It still failed, and used up the check budget sooner.
      - Sorting did stop the key bound being dropped. A fresh deep check still fails the back edge and loop entry, though, and `verify` got slower.
      - What the failing obligation needs: `r11` even and `≠ 2` (both kept), `32·r11 ≤ len` (kept), and `rbx + 32·r11 ≤ rax + rdi` (the one dropped).
      - **Prior work to follow:** lazy int-blasting (Barth, Heizmann, Hoenicke) and modular-arithmetic abstraction-refinement (Kafle et al., SAT'17). Both solve over plain integers and add a wrap constraint only where a counterexample needs it, instead of committing each term's wrap choice the first time it is seen. That is the order-independent version of our `fixed` window table, and the next step here.
 3. **Longer Lean certificates.** Raw terms grow with length; a Lean-checked replay of the normalizer's rewrites would certify every proved length.
 4. **Float reductions.** Reassociated sums differ from the sequential seed by design. Within `float_ulps` they are reported as undecided, never as proved.
-5. **CI not yet run on hardware.** The workflow covers Linux x86/ARM, macOS, Windows, Lean, and AVX-512 under Intel SDE (`AA_RUNNER`).
+5. **CI on hardware: first run done (2026-12-23, branch `verifier-every-length`).** It found four real problems:
+   - **rust-count failed to link on Linux:** `cargo rustc --print native-static-libs` returned colored text, and `-lc\x1b[0m` reached the linker. Fixed with `--color never`.
+   - **c-count failed on Windows:** that runner's clang compiles the NEON intrinsics with the immediate forms of `bic`/`orr`, which were not modelled. They are now, the register-form `mov` alias no longer catches `orr #imm`, and `neon_immediate_bic_and_orr_are_modelled` covers it.
+   - **c-axpy NEON was slow on real ARM:** both NEON kernels ran at 0.87× the `-O3` seed, below the 1.10× gate. They now do 16 floats per iteration with paired loads and stores (the seed does 8), and both are still proved and memory-safe for every length.
+   - **The AVX-512 job could not download Intel SDE:** the mirror returns 403 to scripts. It now uses `petarpetrovt/setup-sde@v7.0` (SDE 10.17.0).
+   - The macOS jobs were cancelled by fail-fast and still need a clean run.
 6. **Remaining owned data:**
    - `RawContract`/`RawParam` in aa-core own their strings (serde); borrowing them needs `Cow` through every consumer;
    - `Stop` messages are formatted `String`s (error path only).

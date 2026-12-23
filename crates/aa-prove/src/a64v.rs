@@ -176,7 +176,9 @@ pub fn step(s: &mut State, t: &mut Terms, m: &str, ops: &[A], data: &Data, line:
             let bytes: Bytes = el.iter().copied().cycle().take(n).collect();
             set(s, t, idx, &bytes);
         }
-        ("mov" | "orr", Some((idx, n, _))) if ops.len() == 2 || ops.get(1) == ops.get(2) => {
+        ("mov" | "orr", Some((idx, n, _)))
+            if !matches!(ops.get(1), Some(A::Imm(_))) && (ops.len() == 2 || ops.get(1) == ops.get(2)) =>
+        {
             let v = vbytes(s, &ops[1]).ok_or_else(|| un("source"))?;
             set(s, t, idx, &v[..n]);
         }
@@ -188,6 +190,18 @@ pub fn step(s: &mut State, t: &mut Terms, m: &str, ops: &[A], data: &Data, line:
 fn arithmetic(s: &mut State, t: &mut Terms, m: &str, ops: &[A], line: usize) -> Result<(), Stop> {
     let un = |what: &str| Stop::Unsupported { line, what: format!("AArch64 SIMD `{m}` {what}") };
     let (idx, n, elem) = ops.first().and_then(dest).ok_or_else(|| un("destination"))?;
+    if let (Some(&A::Imm(v)), Some(f)) = (ops.get(1), lane_arith(m).filter(|_| matches!(m, "bic" | "orr"))) {
+        let shift = match ops.get(2) {
+            Some(&A::Mod("lsl", k)) => k,
+            _ => 0,
+        };
+        let k = v.cast_unsigned() << shift;
+        let a = vbytes(s, &ops[0]).ok_or_else(|| un("destination"))?;
+        let b: Bytes = (0..a.len()).map(|i| t.c((k >> (8 * (i % elem))) & 0xff, 8)).collect();
+        let result = zip(t, &a, &b, elem, f);
+        set(s, t, idx, &result);
+        return Ok(());
+    }
     let a = vbytes(s, &ops[1]).ok_or_else(|| un("source"))?;
     let b = ops.get(2).and_then(|o| vbytes(s, o));
     let imm = ops.iter().find_map(|o| if let A::Imm(v) = o { Some(v.cast_unsigned()) } else { None });

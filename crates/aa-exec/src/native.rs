@@ -101,7 +101,7 @@ fn rust_staticlib(s: &Context<'_>, abi: Abi, dir: &Path) -> Result<Vec<OsString>
     let target_dir = crate_dir.join("target");
     let out = Tool::Cargo
         .command()
-        .args(["rustc", "--release", "--quiet", "--manifest-path"])
+        .args(["rustc", "--release", "--quiet", "--color", "never", "--manifest-path"])
         .arg(crate_dir.join("Cargo.toml"))
         .arg("--target-dir")
         .arg(&target_dir)
