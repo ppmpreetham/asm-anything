@@ -81,7 +81,7 @@ pub fn parse(op: &str) -> Op<'_> {
     if let Some(k) = op.strip_prefix('k').and_then(|n| n.parse().ok()).filter(|&k: &usize| k < 8) {
         return Op::Mask(k);
     }
-    number(op).map_or_else(|| Op::Label(op), Op::Imm)
+    number(op).map_or(Op::Label(op), Op::Imm)
 }
 
 fn mem(inner: &str, size: Option<usize>) -> Op<'_> {
