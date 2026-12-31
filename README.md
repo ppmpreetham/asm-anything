@@ -19,6 +19,24 @@ The process is as follows:
 
 If porting from another language which is interpreted, use [rust-anything](https://github.com/erkamyaman/rust-anything) on it first, then run asm-anything
 
+## Status
+
+| Asm type                           | Progress              |
+| ---------------------------------- | --------------------- |
+| x86_64 scalar / SSE2 (v1)          | 🟢 Proved             |
+| x86_64 AVX2 (v3)                   | 🟢 Proved             |
+| x86_64 AVX-512 (v4)                | 🟢 Proved             |
+| AArch64 NEON                       | 🟢 Proved             |
+| AArch64 SVE (128/256/512-bit)      | 🟡 Tests only         |
+| Go Plan 9 (amd64, arm64)           | 🟢 Proved             |
+| C intrinsics (AVX2, NEON)          | 🟢 Proved             |
+| Rust intrinsics (NEON)             | 🟢 Proved             |
+| Rust intrinsics (AVX2)             | 🟡 Equivalence only   |
+| Float reductions (reassociated)    | 🟡 Undecided          |
+| Equivalence beyond the bound       | 🔴 Not started        |
+
+"Proved" means equivalent to the `-O3` seed for every length up to the bound plus boundary lengths, and memory-safe for every length up to 2^40, on every example that uses it. "Tests only": SVE is proved in the verifier's tests but no example or CI runner exercises it yet. Rust's AVX2 intrinsics are proved equivalent but not yet memory-safe for every length (see `docs/HANDOFF.md`).
+
 ## Results
 
 AMD Ryzen 7 5800U, Windows 11 and WSL. Kernel: count the bytes equal to a needle. The baseline is the original function compiled with clang/gcc `-O2`, `rustc --release` or `go build`. The geomean is over buffer lengths 64, 4 KiB and 64 KiB, and every variant also passed 400 recorded cases and 2,000 fuzz cases first.

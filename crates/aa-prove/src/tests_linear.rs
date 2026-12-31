@@ -256,3 +256,20 @@ fn a_nonzero_masked_length_picks_the_buffer_pointer() {
     let mut s = Scratch::wrapping(true);
     assert!(entails(&t, &mut s, pre, picked) && entails(&t, &mut s, pre, nonzero));
 }
+
+#[test]
+fn simplex_refutes_only_infeasible_rows() {
+    use super::lin::Lin;
+    use super::simplex::refuted;
+    use super::term::Terms;
+    let mut t = Terms::default();
+    let (x, y) = (Lin::atom(t.var(64)), Lin::atom(t.var(64)));
+    let bounded = |l: &Lin, k: i128| Lin::konst(k).minus(l);
+    let sum = x.plus(&y).and_then(|s| s.shifted(-10));
+    let rows = [bounded(&x, 4), bounded(&y, 5), sum];
+    let rows: Vec<Lin> = rows.into_iter().flatten().collect();
+    assert!(refuted(&rows));
+    let loose = [bounded(&x, 6), bounded(&y, 5), x.plus(&y).and_then(|s| s.shifted(-10))];
+    let loose: Vec<Lin> = loose.into_iter().flatten().collect();
+    assert!(!refuted(&loose));
+}

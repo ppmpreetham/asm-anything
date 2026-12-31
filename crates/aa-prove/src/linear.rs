@@ -275,6 +275,7 @@ fn attempt(t: &Terms, s: &mut Scratch, assume: T, given: &[Literal], wanted: &[L
     }
     let mut proved = true;
     for w in wanted.chunks(1) {
+        s.work.refuel();
         proved = match conclude(t, s, &b, w, &[]) {
             (false, Some(c)) => split(t, s, given, w, &[], c),
             (one, _) => one,

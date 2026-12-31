@@ -2,6 +2,7 @@ use std::cmp::Ordering;
 
 use arrayvec::ArrayVec;
 
+use super::simplex::refuted;
 use super::term::T;
 
 pub const TOP: i128 = (1 << 64) - 1;
@@ -277,7 +278,11 @@ pub fn refutes(rows: &[Lin], negated: &Lin, work: &mut Work, core: &[T]) -> bool
             }
         }
         if vars.len() == before || work.fuel == 0 {
-            return false;
+            break;
         }
     }
+    work.rows.clear();
+    work.rows.extend_from_slice(rows);
+    work.rows.push(*negated);
+    refuted(&work.rows)
 }

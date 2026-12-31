@@ -61,6 +61,9 @@
 - An assumption set that contradicts itself is detected once when it is prepared (cached with it), so every goal under it is proved. Before, the refutation only widened from the goal's own variables and could miss the contradiction, for example when splitting on `cmov(len ≠ 0, ptr, 1)`.
 - Refutation stopped widening whenever *any* earlier check in the pass had run out of fuel (`starved` is sticky). It now looks at this check's remaining fuel.
 - When the 4000-check budget runs out mid-round, Houdini used to drop every remaining invariant, and the pass ended with a misleading error such as "symbolic stack pointer". Now it reports the budget, counts as starved, and the deeper tier runs.
+- Each goal literal now gets its own fuel. A three-literal goal used to share one budget, so later literals ran dry even when each was provable alone.
+- When layered Fourier–Motzkin fails, the refutation falls back to an exact rational simplex (`simplex.rs`, Dutertre–de Moura general simplex with Bland's rule, checked `i128` fractions). Simplex is not hurt by irrelevant constraints, where elimination blows up. Rational infeasibility implies integer infeasibility, so this is sound; overflow or the pivot cap just means "unknown". It took rust AVX2 past its main loop: it now fails later, at line 72 (Rich) or line 118 (Wide), in the tail loops, which need bit-level reasoning across `len & ~31` and `len & 24`.
+- A lean Rich pass (no Quick-pass templates) was tried and not kept: it halves the invariants, but c-axpy's AVX2 intrinsics then failed and c-count got slower.
 - Four bugs in the linear procedure, each now covered by a test in `tests_linear.rs`:
   - a side whose 64-bit wrap couldn't be decided was dropped; it is now `form − 2^64·w` with an integer `w` and a value in `[0, 2^64)`, which is exact;
   - the wrap of the same term could be decided differently for the assumption and the goal; it is now fixed once per term and reused;

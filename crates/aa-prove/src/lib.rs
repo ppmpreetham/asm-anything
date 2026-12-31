@@ -27,6 +27,7 @@ mod segment;
 mod setup;
 mod show;
 mod simd;
+mod simplex;
 mod state;
 mod sums;
 mod sve;
