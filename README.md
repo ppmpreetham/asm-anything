@@ -1,4 +1,10 @@
-# asm-anything
+<p align="center">
+  <img src="readme/logo.png" alt="asm-anything logo" width="160">
+</p>
+
+<h1 align="center">asm-anything</h1>
+
+<p align="center"><em>Make your hot loops SIMD-fast. Prove they're still right.</em></p>
 
 Make the hot paths of a C, C++, Rust or Go project faster with SIMD, without trusting the model that writes it.
 
@@ -21,19 +27,19 @@ If porting from another language which is interpreted, use [rust-anything](https
 
 ## Status
 
-| Asm type                           | Progress              |
-| ---------------------------------- | --------------------- |
-| x86_64 scalar / SSE2 (v1)          | 🟢 Proved             |
-| x86_64 AVX2 (v3)                   | 🟢 Proved             |
-| x86_64 AVX-512 (v4)                | 🟢 Proved             |
-| AArch64 NEON                       | 🟢 Proved             |
-| AArch64 SVE (128/256/512-bit)      | 🟡 Tests only         |
-| Go Plan 9 (amd64, arm64)           | 🟢 Proved             |
-| C intrinsics (AVX2, NEON)          | 🟢 Proved             |
-| Rust intrinsics (NEON)             | 🟢 Proved             |
-| Rust intrinsics (AVX2)             | 🟡 Equivalence only   |
-| Float reductions (reassociated)    | 🟡 Undecided          |
-| Equivalence beyond the bound       | 🔴 Not started        |
+| Asm type                        | Progress            |
+| ------------------------------- | ------------------- |
+| x86_64 scalar / SSE2 (v1)       | 🟢 Proved           |
+| x86_64 AVX2 (v3)                | 🟢 Proved           |
+| x86_64 AVX-512 (v4)             | 🟢 Proved           |
+| AArch64 NEON                    | 🟢 Proved           |
+| AArch64 SVE (128/256/512-bit)   | 🟡 Tests only       |
+| Go Plan 9 (amd64, arm64)        | 🟢 Proved           |
+| C intrinsics (AVX2, NEON)       | 🟢 Proved           |
+| Rust intrinsics (NEON)          | 🟢 Proved           |
+| Rust intrinsics (AVX2)          | 🟡 Equivalence only |
+| Float reductions (reassociated) | 🟡 Undecided        |
+| Equivalence beyond the bound    | 🔴 Not started      |
 
 "Proved" means equivalent to the `-O3` seed for every length up to the bound plus boundary lengths, and memory-safe for every length up to 2^40, on every example that uses it. "Tests only": SVE is proved in the verifier's tests but no example or CI runner exercises it yet. Rust's AVX2 intrinsics are proved equivalent but not yet memory-safe for every length (see `docs/HANDOFF.md`).
 
